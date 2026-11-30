@@ -67,10 +67,22 @@ function parseObject(line: string): { [key: string]: unknown } {
     return o;
 }
 
+const REQUEST_FIELDS = new Set(['id', 'method', 'watch']);
+const MAX_METHOD_NAME_LEN = 64;
+
 export function decodeRequest(line: string): ClientRequest {
     const o = parseObject(line);
+    for (const key of Object.keys(o)) {
+        if (!REQUEST_FIELDS.has(key)) {
+            throw new ProtocolError(`unknown field ${JSON.stringify(key)}`);
+        }
+    }
     const id = o['id'] as number;
-    switch (o['method']) {
+    const method = o['method'];
+    if (typeof method !== 'string' || method.length === 0 || method.length > MAX_METHOD_NAME_LEN) {
+        throw new ProtocolError('method must be a short string');
+    }
+    switch (method) {
         case 'status': return { id, method: 'status' };
         case 'watchStatus': return { id, method: 'watchStatus' };
         case 'watchCommits': return { id, method: 'watchCommits' };

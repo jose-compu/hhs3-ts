@@ -52,6 +52,7 @@ const tests: { name: string; invoke: () => Promise<void> }[] = [
             throwsWith(() => decodeRequest('[1]'), 'JSON object', 'an object is required');
             throwsWith(() => decodeRequest('nope'), 'not JSON', 'JSON is required');
             throwsWith(() => decodeRequest('{"id":1,"method":"unwatch"}'), 'unwatch needs', 'unwatch needs its watch');
+            throwsWith(() => decodeRequest('{"id":1,"method":"status","extra":1}'), 'unknown field', 'extra JSON keys are rejected');
 
             const deep = '{"id":42,"method":"status","nest":' + '['.repeat(200_000) + '1' + ']'.repeat(200_000) + '}';
             throwsWith(() => decodeRequest(deep), `${MAX_PROTOCOL_LINE_BYTES}`, 'oversized lines are rejected');
