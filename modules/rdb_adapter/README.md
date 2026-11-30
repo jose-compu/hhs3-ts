@@ -96,6 +96,18 @@ An rdb column can be set to NULL (see [Nulls and defaults](../rdb#nulls-and-defa
 - A NULL foreign key or key id maps to a NULL of the rdb column, with no lookup.
 - A NULL in a column rdb declares `NOT NULL` is refused by rdb. The local row is put back and the refusal is logged, like any ingestion failure.
 
+## Query Subscription Lifecycle
+
+### Reference-counted query subscriptions
+
+The query subscription system in `rdb_adapter` uses a reference-counted model to ensure that query monitors exist only while they are actively held by a subscriber, upstream, or one-shot read. This prevents orphaned monitors and unnecessary resource usage, especially in React apps where renders may be thrown away or components may mount/unmount rapidly (e.g., Strict Mode, deferred renders, abandoned navigations).
+
+- Creating a handle does not start work; only the first subscriber does.
+- When the last subscriber leaves, the monitor is removed and its upstreams are released.
+- No monitor or query set is left running without an active subscriber.
+
+This model improves resource usage, correctness, and React integration. For more details, see [plans/query-subscription-lifecycle.md](../../plans/query-subscription-lifecycle.md).
+
 ## Usage
 
 ### REPL
